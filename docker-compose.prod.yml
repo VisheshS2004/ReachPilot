@@ -1,0 +1,85 @@
+# Production Docker Compose using external Supabase PostgreSQL (no local postgres container).
+services:
+  profile-mcp:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.mcp
+    command: ["python", "-m", "mcp_servers.profile_server"]
+    env_file:
+      - .env
+    environment:
+      MCP_HOST: 0.0.0.0
+      PROFILE_MCP_PORT: 8101
+    ports:
+      - "8101:8101"
+    restart: unless-stopped
+
+  email-mcp:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.mcp
+    command: ["python", "-m", "mcp_servers.email_server"]
+    env_file:
+      - .env
+    environment:
+      MCP_HOST: 0.0.0.0
+      EMAIL_MCP_PORT: 8102
+    ports:
+      - "8102:8102"
+    restart: unless-stopped
+
+  mail-mcp:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.mcp
+    command: ["python", "-m", "mcp_servers.mail_server"]
+    env_file:
+      - .env
+    environment:
+      MCP_HOST: 0.0.0.0
+      MAIL_MCP_PORT: 8103
+    volumes:
+      - ./backend/secrets:/app/backend/secrets:ro
+      - ./backend/outbox:/app/backend/outbox
+    ports:
+      - "8103:8103"
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - .env
+    environment:
+      PROFILE_MCP_URL: http://profile-mcp:8101/mcp
+      EMAIL_MCP_URL: http://email-mcp:8102/mcp
+      MAIL_MCP_URL: http://mail-mcp:8103/mcp
+    volumes:
+      - ./backend/storage:/app/backend/storage
+    depends_on:
+      - profile-mcp
+      - email-mcp
+      - mail-mcp
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    restart: unless-stopped

@@ -1,0 +1,79 @@
+{
+  "_comment": "Evaluation dataset (6 lead profiles x 3 resumes) with expected best resume label.",
+  "resumes": [
+    {
+      "id": "11111111-1111-1111-1111-111111111111",
+      "label": "Backend Infrastructure",
+      "candidate_name": "Sam Patel",
+      "summary": "Senior backend engineer specializing in distributed Python, Go, Kafka, PostgreSQL, and Kubernetes data planes.",
+      "skills": ["Python", "Go", "FastAPI", "PostgreSQL", "Kafka", "Kubernetes"],
+      "domains": ["cloud infrastructure", "distributed systems", "payments"],
+      "is_default": true,
+      "text": "Sam Patel - Senior Backend Engineer. Built high-throughput Kafka event pipelines and PostgreSQL sharded payment ledgers at PayScaleCloud handling 50k RPS on Kubernetes."
+    },
+    {
+      "id": "22222222-2222-2222-2222-222222222222",
+      "label": "AI & ML Systems",
+      "candidate_name": "Sam Patel",
+      "summary": "ML systems engineer focused on LLM evaluation, RAG pipelines, LangGraph agents, and PyTorch inference optimization.",
+      "skills": ["Python", "PyTorch", "LangGraph", "Vector DBs", "vLLM", "FastAPI"],
+      "domains": ["generative ai", "ml platform", "search"],
+      "is_default": false,
+      "text": "Sam Patel - ML Systems Engineer. Designed production RAG retrieval pipelines, LangGraph multi-agent orchestration, and vLLM serving stacks with automated evaluation harnesses."
+    },
+    {
+      "id": "33333333-3333-3333-3333-333333333333",
+      "label": "Full-Stack Product",
+      "candidate_name": "Sam Patel",
+      "summary": "Product-minded full-stack engineer building React, Next.js, TypeScript, and Node/Python SaaS workflows and design systems.",
+      "skills": ["TypeScript", "Next.js", "React", "Tailwind", "Python", "GraphQL"],
+      "domains": ["b2b saas", "developer tools", "web frontend"],
+      "is_default": false,
+      "text": "Sam Patel - Full-Stack Engineer. Shipped B2B SaaS onboarding dashboards, Next.js App Router applications, TypeScript SDKs, and real-time collaborative UIs."
+    }
+  ],
+  "cases": [
+    {
+      "role": "Staff Backend Engineer",
+      "title": "VP of Infrastructure",
+      "company": "LedgerStream",
+      "notes": "Hiring for low-latency Kafka streaming and PostgreSQL ledger scaling.",
+      "expected_label": "Backend Infrastructure"
+    },
+    {
+      "role": "Applied AI Engineer",
+      "title": "Head of AI Platform",
+      "company": "VectorPilot",
+      "notes": "Building agent evaluation pipelines, RAG retrieval, and LLM inference routing.",
+      "expected_label": "AI & ML Systems"
+    },
+    {
+      "role": "Senior Frontend / Product Engineer",
+      "title": "Director of Product Engineering",
+      "company": "CanvasFlow",
+      "notes": "Owning our Next.js and TypeScript collaborative workspace UI.",
+      "expected_label": "Full-Stack Product"
+    },
+    {
+      "role": "Distributed Systems Engineer",
+      "title": "Principal Platform Architect",
+      "company": "KubeCore",
+      "notes": "Focused on Go microservices, Kubernetes operators, and high-throughput APIs.",
+      "expected_label": "Backend Infrastructure"
+    },
+    {
+      "role": "LLM Agent Engineer",
+      "title": "Staff ML Engineer",
+      "company": "AgenticWorks",
+      "notes": "Scaling LangGraph tool-calling workflows and PyTorch model serving.",
+      "expected_label": "AI & ML Systems"
+    },
+    {
+      "role": "Full-Stack Growth Engineer",
+      "title": "Engineering Manager",
+      "company": "MetricDash",
+      "notes": "Looking for React, Next.js, GraphQL, and B2B SaaS onboarding experience.",
+      "expected_label": "Full-Stack Product"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Common spammy outreach phrases flagged by deterministic critique checks.
+act now
+buy now
+click here
+double your
+earn extra cash
+free gift
+guaranteed
+limited time offer
+no obligation
+once in a lifetime
+risk-free
+urgent response needed
+winner
+100% free
+$$$
