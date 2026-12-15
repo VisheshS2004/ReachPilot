@@ -22,6 +22,10 @@ class StorageBackend(ABC):
     async def delete(self, key: str) -> None:
         """Delete the object stored at the given key if it exists."""
 
+    @abstractmethod
+    async def exists(self, key: str) -> bool:
+        """Return True if the object stored at the given key exists."""
+
 
 class LocalStorage(StorageBackend):
     """Local filesystem storage implementation."""
@@ -57,6 +61,10 @@ class LocalStorage(StorageBackend):
                 target.unlink()
 
         await asyncio.to_thread(_unlink)
+
+    async def exists(self, key: str) -> bool:
+        target = self._resolve_path(key)
+        return await asyncio.to_thread(target.is_file)
 
 
 def get_storage() -> StorageBackend:

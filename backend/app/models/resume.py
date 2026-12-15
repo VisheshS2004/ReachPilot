@@ -3,7 +3,17 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import JSON, Boolean, DateTime, String, Text, UniqueConstraint, Uuid, func
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -24,6 +34,7 @@ class Resume(Base):
     label: Mapped[str] = mapped_column(String(100), nullable=False)
     filename: Mapped[str] = mapped_column(String(255), nullable=False)
     file_path: Mapped[str] = mapped_column(String(512), nullable=False)
+    file_bytes: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, default=None)
     mime_type: Mapped[str] = mapped_column(String(128), nullable=False)
     raw_text: Mapped[str] = mapped_column(Text, nullable=False)
     candidate_name: Mapped[str | None] = mapped_column(String(200), nullable=True, default=None)

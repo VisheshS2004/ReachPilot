@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent.mcp_client import get_tool_by_name
 from app.agent.nodes.common import call_with_retries, format_exception_detail, parse_tool_payload
 from app.agent.nodes.draft_email import _find_selected_resume
+from app.agent.resumes import ensure_resume_file_on_disk
 from app.agent.state import Lead, LeadStatus, ResumeInfo
 from app.core.config import settings
 from app.core.logging import log_context
@@ -23,6 +24,7 @@ from app.services.safety import (
     check_do_not_contact,
     record_contact_log,
 )
+from app.services.storage import get_storage
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +122,7 @@ async def _run_send_with_session(
             if resumes:
                 selected = _find_selected_resume(resumes, updated.selected_resume_id)
                 if selected.file_path:
+                    await ensure_resume_file_on_disk(db, get_storage(), selected)
                     attachment_paths = [selected.file_path]
 
             create_tool = await get_tool_by_name("create_draft")

@@ -1,0 +1,42 @@
+# Render Blueprint for single-container Free Web Service (FastAPI + 3 MCP servers + Supabase DB).
+services:
+  - type: web
+    name: outreach-agent-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CHECKPOINTER
+        value: postgres
+      - key: CHECKPOINT_DATABASE_URL
+        sync: false
+      - key: API_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: LLM_MODEL
+        value: google_genai:gemini-3.1-flash-lite
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: EMAIL_PROVIDERS
+        value: hunter,manual
+      - key: HUNTER_API_KEY
+        sync: false
+      - key: PROSPEO_API_KEY
+        sync: false
+      - key: PROFILE_PROVIDER
+        value: manual
+      - key: MAIL_PROVIDER
+        value: gmail
+      - key: ALLOW_SEND
+        value: "false"
+      - key: GMAIL_TOKEN_JSON
+        sync: false
+      - key: USER_DISPLAY_NAME
+        sync: false

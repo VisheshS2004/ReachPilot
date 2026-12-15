@@ -2,6 +2,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 
+import { ApiAuthGate } from "@/components/api-auth-gate";
 import { Navbar } from "@/components/navbar";
 import { Providers } from "@/components/providers";
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-6 sm:py-8">
             {children}
           </main>
+          <ApiAuthGate />
         </Providers>
       </body>
     </html>

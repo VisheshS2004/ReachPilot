@@ -36,10 +36,13 @@ async def _get_user_resume_or_404(
     db: AsyncSession,
     resume_id: UUID,
     user_id: UUID,
+    *,
+    include_file_bytes: bool = False,
 ) -> Resume:
-    result = await db.execute(
-        select(Resume).where(Resume.id == resume_id, Resume.user_id == user_id)
-    )
+    stmt = select(Resume).where(Resume.id == resume_id, Resume.user_id == user_id)
+    if not include_file_bytes:
+        stmt = stmt.options(defer(Resume.file_bytes))
+    result = await db.execute(stmt)
     resume = result.scalar_one_or_none()
     if resume is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume not found.")
@@ -140,6 +143,7 @@ async def upload_resume(
         label=clean_label,
         filename=safe_filename,
         file_path=stored_key,
+        file_bytes=data,
         mime_type=expected_mime,
         raw_text=raw_text,
         is_default=(existing_count == 0),
@@ -172,7 +176,7 @@ async def list_resumes(
     """List all resumes for the current user without raw_text."""
     result = await db.execute(
         select(Resume)
-        .options(defer(Resume.raw_text))
+        .options(defer(Resume.raw_text), defer(Resume.file_bytes))
         .where(Resume.user_id == user_id)
         .order_by(Resume.is_default.desc(), Resume.created_at.desc())
     )
@@ -305,14 +309,17 @@ async def download_resume_file(
     storage: Annotated[StorageBackend, Depends(get_storage)],
 ) -> Response:
     """Download the original uploaded resume file."""
-    resume = await _get_user_resume_or_404(db, resume_id, user_id)
+    resume = await _get_user_resume_or_404(db, resume_id, user_id, include_file_bytes=True)
     try:
         data = await storage.read(resume.file_path)
     except FileNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Stored resume file not found.",
-        ) from exc
+        if resume.file_bytes is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Stored resume file not found.",
+            ) from exc
+        data = resume.file_bytes
+        await storage.save(resume.file_path, data)
 
     safe_name = resume.filename.replace('"', "")
     return Response(

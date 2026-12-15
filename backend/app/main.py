@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.agent.checkpointer import close_checkpointer, init_checkpointer
 from app.api.v1 import api_router
+from app.core.auth import ApiKeyAuthMiddleware
 from app.core.config import settings
 from app.core.logging import configure_langsmith_tracing, configure_logging
 from app.core.rate_limit import RateLimitMiddleware
@@ -34,6 +35,7 @@ app = FastAPI(
 )
 
 app.add_middleware(RateLimitMiddleware)
+app.add_middleware(ApiKeyAuthMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,

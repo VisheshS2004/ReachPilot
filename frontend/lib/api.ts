@@ -6,6 +6,36 @@ const RAW_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
   .replace(/\/api\/v1$/, "");
 
 export const API_V1_BASE = `${RAW_BASE_URL}/api/v1`;
+export const API_KEY_STORAGE_KEY = "outreach_api_key";
+export const API_UNAUTHORIZED_EVENT = "outreach:unauthorized";
+
+export function getStoredApiKey(): string {
+  if (typeof window !== "undefined") {
+    try {
+      const saved = window.localStorage.getItem(API_KEY_STORAGE_KEY);
+      if (saved && saved.trim()) {
+        return saved.trim();
+      }
+    } catch {
+      // Ignore storage access restrictions
+    }
+  }
+  return (process.env.NEXT_PUBLIC_API_KEY || "").trim();
+}
+
+export function setStoredApiKey(key: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    const trimmed = key.trim();
+    if (trimmed) {
+      window.localStorage.setItem(API_KEY_STORAGE_KEY, trimmed);
+    } else {
+      window.localStorage.removeItem(API_KEY_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage access restrictions
+  }
+}
 
 export interface ResumeListItem {
   id: string;
@@ -217,15 +247,20 @@ async function parseErrorDetail(response: Response): Promise<string> {
 }
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const apiKey = getStoredApiKey();
   const response = await fetch(`${API_V1_BASE}${path}`, {
     ...init,
     headers: {
       ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+      ...(apiKey ? { "X-API-Key": apiKey } : {}),
       ...(init?.headers ?? {}),
     },
   });
 
   if (!response.ok) {
+    if (response.status === 401 && typeof window !== "undefined") {
+      window.dispatchEvent(new Event(API_UNAUTHORIZED_EVENT));
+    }
     throw new ApiError(response.status, await parseErrorDetail(response));
   }
   if (response.status === 204) {
@@ -318,7 +353,9 @@ export interface LateApprovePayload {
 }
 
 export function getRunEventsUrl(runId: string): string {
-  return `${API_V1_BASE}/runs/${encodeURIComponent(runId)}/events`;
+  const base = `${API_V1_BASE}/runs/${encodeURIComponent(runId)}/events`;
+  const apiKey = getStoredApiKey();
+  return apiKey ? `${base}?api_key=${encodeURIComponent(apiKey)}` : base;
 }
 
 export function getRun(runId: string): Promise<RunDetailResponse> {

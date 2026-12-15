@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     CHECKPOINTER: Literal["memory", "postgres"] = "memory"
     CHECKPOINT_DATABASE_URL: str = ""
     CORS_ORIGINS: str = "http://localhost:3000"
+    API_SECRET_KEY: str = ""
 
     # Part 8: Reliability, Safety, Privacy, Observability & Security
     LLM_TIMEOUT_SECONDS: float = 60.0
